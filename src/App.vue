@@ -15,7 +15,6 @@
       <v-divider></v-divider>
 
       <v-list dense>
-        <!-- Динамическое меню в боковой панели -->
         <v-list-item
           v-for="link in links"
           :key="link.title"
@@ -34,7 +33,6 @@
       <v-spacer></v-spacer>
       
       <v-toolbar-items class="hidden-sm-and-down">
-        <!-- Динамическое меню в хедере -->
         <v-btn
           v-for="link in links"
           :key="link.title"
@@ -46,9 +44,9 @@
       </v-toolbar-items>
     </v-app-bar>
 
-    <v-content>
-      <router-view></router-view>
-    </v-content>
+    <v-main>
+      <router-view />
+    </v-main>
   </v-app>
 </template>
 
