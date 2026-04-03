@@ -7,7 +7,8 @@
             <v-toolbar-title>Login</v-toolbar-title>
           </v-toolbar>
           <v-card-text>
-            <v-form v-model="valid" ref="form" validation>
+            <!-- Изменение: validation → lazy-validation -->
+            <v-form v-model="valid" ref="form" lazy-validation>
               <v-text-field
                 prepend-icon="mdi-account"
                 name="email"
@@ -29,9 +30,9 @@
           </v-card-text>
           <v-card-actions>
             <v-spacer></v-spacer>
-            <v-btn 
+            <v-btn
               color="primary"
-              @click="handleLogin"
+              @click="onSubmit"
               :disabled="!valid"
             >
               Login
@@ -61,12 +62,13 @@ export default {
     }
   },
   methods: {
-    handleLogin() {
+    onSubmit() {
       if (this.$refs.form.validate()) {
-        console.log("Form is valid!")
-        console.log("Email:", this.email)
-        console.log("Password:", this.password)
-        // Здесь будет отправка данных на сервер
+        const user = {
+          email: this.email,
+          password: this.password
+        }
+        console.log(user)
       }
     }
   }
