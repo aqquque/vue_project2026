@@ -7,7 +7,6 @@
             <v-toolbar-title>Registration</v-toolbar-title>
           </v-toolbar>
           <v-card-text>
-            <!-- Изменение: validation → lazy-validation -->
             <v-form v-model="valid" ref="form" lazy-validation>
               <v-text-field
                 prepend-icon="mdi-account"
@@ -54,6 +53,7 @@
 
 <script>
 export default {
+  name: 'RegistrationView',
   data() {
     return {
       email: "",
@@ -81,7 +81,7 @@ export default {
           email: this.email,
           password: this.password
         }
-        console.log(user)
+        this.$store.dispatch('registerUser', user)
       }
     }
   }
