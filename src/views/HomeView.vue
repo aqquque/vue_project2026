@@ -1,6 +1,5 @@
 <template>
   <div>
-    <!-- Карусель -->
     <v-container fluid>
       <v-layout row>
         <v-flex xs12>
@@ -21,7 +20,6 @@
       </v-layout>
     </v-container>
 
-    <!-- Grid сетка с объявлениями -->
     <v-container grid-list-lg>
       <v-layout row wrap>
         <v-flex
@@ -79,14 +77,14 @@ export default {
         },
         {
           title: "Third",
-          desc: "Third Desc",  // Исправлено: "Thitd" → "Third"
+          desc: "Third Desc",
           promo: true,
           src: "https://cdn.vuetifyjs.com/images/carousel/bird.jpg",
           id: "3"
         },
         {
-          title: "Fourth",  // Исправлено: "Fouth" → "Fourth"
-          desc: "Fourth Desc",  // Исправлено: "Fouth Desc" → "Fourth Desc"
+          title: "Fourth",
+          desc: "Fourth Desc",
           promo: true,
           src: "https://cdn.vuetifyjs.com/images/carousel/planet.jpg",
           id: "4"
