@@ -10,11 +10,11 @@ git clone https://github.com/aqquque/vue_project2026
 npm install
 ```
 
-### Запустите фронт
+### Запустите в одном терминале фронт
 ```
 npm run serve
 ```
-### Запустите бэк
+### Запустите в другом терминале бэк
 ```
 npm run server
 ```
