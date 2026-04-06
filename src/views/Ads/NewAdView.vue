@@ -61,6 +61,8 @@
             <v-btn
               color="success"
               @click="createAd"
+              :loading="loading"
+              :disabled="!valid || loading"
             >
               Create Ad
             </v-btn>
@@ -73,12 +75,18 @@
 
 <script>
 export default {
+  name: 'NewAdView',
   data() {
     return {
       valid: false,
       title: "",
       description: "",
       promo: false
+    }
+  },
+  computed: {
+    loading() {
+      return this.$store.getters.loading
     }
   },
   methods: {
@@ -91,6 +99,12 @@ export default {
           src: "https://cdn.vuetifyjs.com/images/cards/cooking.png"
         }
         this.$store.dispatch("createAd", ad)
+          .then(() => {
+            this.$router.push("/list")
+          })
+          .catch((err) => {
+            console.log(err)
+          })
       }
     }
   }

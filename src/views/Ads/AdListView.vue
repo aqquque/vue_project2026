@@ -6,7 +6,7 @@
         
         <v-card
           class="elevation-10 mb-5"
-          v-for="ad in myAds"
+          v-for="ad in ads"
           :key="ad.id"
         >
           <v-row>
@@ -35,7 +35,7 @@
 export default {
   name: 'AdListView',
   computed: {
-    myAds() {
+    ads() {
       return this.$store.getters.myAds
     }
   }
