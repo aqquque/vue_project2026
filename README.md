@@ -1,23 +1,22 @@
 # ad_project_2026
 
-## Project setup
+## Клонируйте себе проект
+```
+git clone https://github.com/aqquque/vue_project2026
+```
+
+## Установите зависимости
 ```
 npm install
 ```
 
-### Compiles and hot-reloads for development
+### Запустите фронт
 ```
 npm run serve
 ```
-
-### Compiles and minifies for production
+### Запустите бэк
 ```
-npm run build
-```
-
-### Lints and fixes files
-```
-npm run lint
+npm run server
 ```
 
 ### Customize configuration
