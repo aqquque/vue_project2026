@@ -7,7 +7,7 @@ git clone https://github.com/aqquque/vue_project2026
 
 ## Установите зависимости
 ```
-npm install
+npm install --legacy-peer-deps
 ```
 
 ### Запустите в одном терминале фронт
