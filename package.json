@@ -5,11 +5,21 @@
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint"
+    "lint": "vue-cli-service lint",
+    "server": "nodemon server/index.js",
+    "dev": "concurrently \"npm run server\" \"npm run serve\""
   },
   "dependencies": {
     "@mdi/font": "5.9.55",
+    "amoradb": "^1.2.0",
+    "bcryptjs": "^3.0.3",
     "core-js": "^3.8.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.1",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.1.1",
+    "nodemon": "^3.1.14",
     "roboto-fontface": "*",
     "vue": "^3.2.13",
     "vue-router": "^4.0.3",

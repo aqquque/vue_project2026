@@ -131,6 +131,9 @@ export default {
       this.$store.dispatch('logoutUser')
       this.$router.push("/")
     }
+  },
+    created() {
+    this.$store.dispatch('checkAuth')
   }
 }
 </script>

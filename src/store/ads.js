@@ -1,39 +1,8 @@
+import api from '@/api'
+
 export default {
   state: {
-    ads: [
-      {
-        title: "First",
-        desc: "First Desc",
-        promo: true,
-        src: "https://cdn.vuetifyjs.com/images/carousel/squirrel.jpg",
-        id: "1",
-        userId: "1"
-      },
-      {
-        title: "Second",
-        desc: "Second Desc",
-        promo: true,
-        src: "https://cdn.vuetifyjs.com/images/carousel/sky.jpg",
-        id: "2",
-        userId: "1"
-      },
-      {
-        title: "Third",
-        desc: "Thitd Desc",
-        promo: true,
-        src: "https://cdn.vuetifyjs.com/images/carousel/bird.jpg",
-        id: "3",
-        userId: "1"
-      },
-      {
-        title: "Fouth",
-        desc: "Fouth Desc",
-        promo: true,
-        src: "https://cdn.vuetifyjs.com/images/carousel/planet.jpg",
-        id: "4",
-        userId: "1"
-      }
-    ]
+    ads: []
   },
   mutations: {
     createAd(state, payload) {
@@ -44,55 +13,110 @@ export default {
     },
     updateAd(state, { title, desc, id }) {
       const ad = state.ads.find(a => {
-        return a.id === id
+        return a.id === id || a._id === id
       })
-      ad.title = title
-      ad.desc = desc
+      if (ad) {
+        ad.title = title
+        ad.desc = desc
+      }
     }
   },
   actions: {
-    async createAd({ commit, getters }, payload) {
-      payload.id = Math.random()
-      payload.userId = getters.user != null ? getters.user.id : '1'
-      commit('clearError')
-      commit('setLoading', true)
-      // Заглушка запроса
-      let isRequestOk = true
-      let promise = new Promise(function(resolve) {
-        setTimeout(() => resolve('Done'), 3000);
-      });
-      if (isRequestOk) {
-        await promise.then(() => {
-          commit('createAd', payload)
-          commit('setLoading', false)
-        })
-      } else {
-        await promise.then(() => {
-          commit('setLoading', false)
-          commit('setError', 'Ошибка создания объявления')
-          throw 'Упс... Ошибка создания объявления'
-        })
+    // Загрузить одно объявление
+async fetchAd(id) {
+  try {
+    const ad = await api.getAd(id)
+    const formattedAd = {
+      ...ad,
+      id: ad._id,
+      userId: ad.userId?._id || ad.userId
+    }
+    return formattedAd
+  } catch (error) {
+    console.error('Ошибка загрузки объявления:', error)
+    throw error
+  }
+},
+    // Загрузить все объявления с сервера
+    async fetchAds({ commit }) {
+      try {
+        const ads = await api.getAds()
+        // Преобразуем _id из MongoDB в id для совместимости
+        const formattedAds = ads.map(ad => ({
+          ...ad,
+          id: ad._id,
+          userId: ad.userId?._id || ad.userId
+        }))
+        commit('loadAds', formattedAds)
+        return formattedAds
+      } catch (error) {
+        console.error('Ошибка загрузки объявлений:', error)
       }
     },
+
+    // Создать объявление
+    async createAd({ commit, getters }, payload) {
+      commit('clearError', null, { root: true })
+      commit('setLoading', true, { root: true })
+      
+      try {
+        const token = getters.token
+        // Отправляем на сервер
+        const newAd = await api.createAd(payload, token)
+        
+        // Форматируем для локального store
+        const formattedAd = {
+          ...newAd,
+          id: newAd._id,
+          userId: getters.user?.id
+        }
+        
+        commit('createAd', formattedAd)
+        commit('setLoading', false, { root: true })
+        return formattedAd
+      } catch (error) {
+        commit('setLoading', false, { root: true })
+        commit('setError', error.message || 'Ошибка создания объявления', { root: true })
+        throw error
+      }
+    },
+
+    // Обновить объявление
     async updateAd({ commit }, { title, desc, id }) {
-      commit('clearError')
-      commit('setLoading', true)
-      // Заглушка запроса
-      let isRequestOk = true
-      let promise = new Promise(function(resolve) {
-        resolve('Done')
-      });
-      if (isRequestOk) {
-        await promise.then(() => {
-          commit('updateAd', { title, desc, id })
-          commit('setLoading', false)
-        })
-      } else {
-        await promise.then(() => {
-          commit('setLoading', false)
-          commit('setError', 'Ошибка редактирования объявления')
-          throw 'Упс... Ошибка редактирования объявления'
-        })
+      commit('clearError', null, { root: true })
+      commit('setLoading', true, { root: true })
+      
+      try {
+        const token = this.getters.token
+        // Отправляем на сервер
+        await api.updateAd(id, { title, desc }, token)
+        
+        // Обновляем в локальном store
+        commit('updateAd', { title, desc, id })
+        commit('setLoading', false, { root: true })
+      } catch (error) {
+        commit('setLoading', false, { root: true })
+        commit('setError', error.message || 'Ошибка редактирования объявления', { root: true })
+        throw error
+      }
+    },
+
+    // Загрузить мои объявления
+    async fetchMyAds({ commit, getters }) {
+      try {
+        const token = getters.token
+        if (!token) return []
+        
+        const ads = await api.getMyAds(token)
+        const formattedAds = ads.map(ad => ({
+          ...ad,
+          id: ad._id
+        }))
+        commit('loadAds', formattedAds)
+        return formattedAds
+      } catch (error) {
+        console.error('Ошибка загрузки моих объявлений:', error)
+        return []
       }
     }
   },
@@ -102,17 +126,18 @@ export default {
     },
     promoAds(state) {
       return state.ads.filter(ad => {
-        return ad.promo
+        return ad.promo === true
       })
     },
     myAds(state, getters) {
+      if (!getters.user) return []
       return state.ads.filter(ad => {
         return ad.userId == getters.user.id
       })
     },
     adById(state) {
       return id => {
-        return state.ads.find(ad => ad.id == id)
+        return state.ads.find(ad => ad.id == id || ad._id == id)
       }
     }
   }

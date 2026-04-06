@@ -22,30 +22,32 @@
             :rules="[ v => !!v || 'Description is required']"
             class="mb-3"
           ></v-textarea>
+          
+          <!-- Загрузка изображения -->
+          <v-file-input
+            label="Upload Image"
+            accept="image/*"
+            @change="handleImageUpload"
+            :loading="imageUploading"
+            :rules="[ v => !!v || 'Image is required']"
+            prepend-icon="mdi-camera"
+          ></v-file-input>
         </v-form>
         
-        <v-layout row>
+        <!-- Превью картинки -->
+        <v-layout row v-if="imagePreview">
           <v-flex xs12>
-            <v-btn
-              class="mt-3"
-              color="warning"
-            >
-              Upload
-              <v-icon right dark>mdi-cloud-upload</v-icon>
-            </v-btn>
+            <v-subheader>Preview:</v-subheader>
+            <v-img
+              :src="imagePreview"
+              height="200px"
+              contain
+              class="mt-2"
+            ></v-img>
           </v-flex>
         </v-layout>
         
-        <v-layout row>
-          <v-flex xs12>
-            <img
-              src="https://cdn.vuetifyjs.com/images/carousel/squirrel.jpg"
-              height="150"
-              class="mt-3"
-            >
-          </v-flex>
-        </v-layout>
-        
+        <!-- Блок с переключателем Promo -->
         <v-layout row>
           <v-flex xs12>
             <v-switch
@@ -55,6 +57,7 @@
           </v-flex>
         </v-layout>
         
+        <!-- Кнопка создания -->
         <v-layout row>
           <v-flex xs12>
             <v-spacer></v-spacer>
@@ -62,7 +65,7 @@
               color="success"
               @click="createAd"
               :loading="loading"
-              :disabled="!valid || loading"
+              :disabled="!valid || loading || !imageUrl"
             >
               Create Ad
             </v-btn>
@@ -81,7 +84,11 @@ export default {
       valid: false,
       title: "",
       description: "",
-      promo: false
+      promo: false,
+      imageFile: null,
+      imagePreview: null,
+      imageUrl: null,
+      imageUploading: false
     }
   },
   computed: {
@@ -90,13 +97,41 @@ export default {
     }
   },
   methods: {
+    async handleImageUpload(event) {
+      const file = event.target.files[0]
+      if (!file) return
+      
+      this.imageFile = file
+      this.imagePreview = URL.createObjectURL(file)
+      
+      // Загружаем на сервер
+      this.imageUploading = true
+      const formData = new FormData()
+      formData.append('image', file)
+      
+      try {
+        const response = await fetch('http://localhost:3000/api/upload', {
+          method: 'POST',
+          body: formData
+        })
+        const data = await response.json()
+        this.imageUrl = data.url
+        console.log('Image uploaded:', this.imageUrl)
+      } catch (error) {
+        console.error('Upload error:', error)
+        this.$store.dispatch('setError', 'Ошибка загрузки изображения')
+      } finally {
+        this.imageUploading = false
+      }
+    },
+    
     createAd() {
-      if (this.$refs.form.validate()) {
+      if (this.$refs.form.validate() && this.imageUrl) {
         const ad = {
           title: this.title,
           desc: this.description,
           promo: this.promo,
-          src: "https://cdn.vuetifyjs.com/images/cards/cooking.png"
+          src: this.imageUrl
         }
         this.$store.dispatch("createAd", ad)
           .then(() => {

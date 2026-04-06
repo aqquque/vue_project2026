@@ -38,6 +38,9 @@ export default {
     ads() {
       return this.$store.getters.myAds
     }
+  },
+  async created() {
+    await this.$store.dispatch('fetchMyAds')
   }
 }
 </script>
