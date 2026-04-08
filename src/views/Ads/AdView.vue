@@ -15,14 +15,7 @@
           <v-card-actions>
             <v-spacer></v-spacer>
             
-            <!-- Отладочная информация -->
-            <div class="caption mr-2">
-              <span v-if="!isOwner" class="red--text">
-                Debug: ad.userId={{ ad.userId }}, currentUserId={{ currentUserId }}
-              </span>
-            </div>
-            
-            <!-- Кнопка Edit -->
+            <!-- Кнопка Edit - показываем только если пользователь владелец -->
             <modal-dialog :ad="ad" v-if="isOwner"></modal-dialog>
             <buy-ad-modal :ad="ad"></buy-ad-modal>
           </v-card-actions>
@@ -60,20 +53,14 @@ export default {
       if (!this.currentUserId) return false
       
       // Сравниваем как строки
-      const result = String(this.ad.userId) === String(this.currentUserId)
-      console.log('isOwner check:', {
-        adUserId: this.ad.userId,
-        currentUserId: this.currentUserId,
-        result: result
-      })
-      return result
+      return String(this.ad.userId) === String(this.currentUserId)
     }
   },
   async created() {
     console.log('AdView created, id:', this.id)
     
     // Загружаем все объявления если их нет
-    if (this.$store.getters.ads.length === 0) {
+    if (this.$store.getters.ads?.length === 0) {
       await this.$store.dispatch('fetchAds')
     }
     

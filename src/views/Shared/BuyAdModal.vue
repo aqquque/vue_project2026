@@ -87,21 +87,40 @@ export default {
       this.phone = ""
       this.modal = false
     },
-    onSave() {
+    async onSave() {
+      console.log('=== BuyAdModal: onSave вызван ===')
+      console.log('Имя:', this.name)
+      console.log('Телефон:', this.phone)
+      console.log('Объявление:', this.ad)
+      
       if (this.name !== '' && this.phone !== '') {
         this.localLoading = true
-        this.$store.dispatch('createOrder', {
-          name: this.name,
-          phone: this.phone,
-          adId: this.ad.id,
-          userId: this.ad.userId
-        })
-        .finally(() => {
-          this.localLoading = false
+        
+        // Используем _id или id (для совместимости)
+        const adId = this.ad._id || this.ad.id
+        console.log('adId:', adId)
+        
+        try {
+          console.log('Отправляем dispatch createOrder...')
+          await this.$store.dispatch('createOrder', {
+            name: this.name,
+            phone: this.phone,
+            adId: adId,
+            userId: this.ad.userId
+          })
+          console.log('Заказ успешно создан!')
+          
           this.name = ""
           this.phone = ""
           this.modal = false
-        })
+          
+        } catch (error) {
+          console.error('Ошибка при создании заказа:', error)
+        } finally {
+          this.localLoading = false
+        }
+      } else {
+        console.log('Поля не заполнены!')
       }
     }
   }
